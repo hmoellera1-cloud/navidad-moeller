@@ -204,12 +204,13 @@ footer{margin-top:1rem;font-size:.78rem;color:var(--crema-osc);opacity:.6;letter
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v4M10 15h4"/></svg>
       Agregar al calendario
     </button>
-    <a class="btn" id="btnMap" href="https://www.google.com/maps/search/?api=1&query=-2.853899%2C-78.906123">
+    <a class="btn" id="btnMap" href="https://www.google.com/maps/search/?api=1&query=-2.853841%2C-78.9093205">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
       Cómo llegar
     </a>
   </div>
   <p class="alt">¿No se descargó el archivo? <a id="gcal" target="_blank" rel="noopener" href="#">Abrir en Google Calendar</a></p>
+  <p class="alt" id="gmapsAlt" style="display:none">¿Prefieres Google Maps? <a id="gmaps" href="https://www.google.com/maps/search/?api=1&query=-2.853841%2C-78.9093205">Abrir ahí</a></p>
 
   <section class="rsvp" aria-labelledby="rsvpT">
     <h2 id="rsvpT">¿Cuántos vienen?</h2>
@@ -250,7 +251,7 @@ var EVENT = {
   startUTC: Date.UTC(2026,11,25,1,0,0),   // 24/12/2026 20:00 America/Guayaquil (UTC-5)
   durationH: 3
 };
-var MAPS = 'https://maps.app.goo.gl/XqgQzr8dJSpqgsoA9';
+var MAPS = 'https://maps.app.goo.gl/jQ1VAbUVqqF9o4Cs5';
 
 var $ = function(id){return document.getElementById(id)};
 function pad(n){return String(n).padStart(2,'0')}
@@ -321,6 +322,12 @@ $('gcal').href='https://calendar.google.com/calendar/render?action=TEMPLATE'
   +'&ctz=America/Guayaquil'
   +'&location='+encodeURIComponent(EVENT.where)
   +'&details='+encodeURIComponent(EVENT.desc);
+
+/* ===== Mapa: Apple Maps en iPhone/iPad ===== */
+if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){
+  $('btnMap').href='https://maps.apple.com/?daddr=-2.853841,-78.9093205&dirflg=d&q='+encodeURIComponent('Casa Moeller Gavelli');
+  $('gmapsAlt').style.display='block';
+}
 
 /* ===== Confirmar por WhatsApp ===== */
 var n=2;
