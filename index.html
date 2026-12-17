@@ -204,7 +204,7 @@ footer{margin-top:1rem;font-size:.78rem;color:var(--crema-osc);opacity:.6;letter
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17M12 13v4M10 15h4"/></svg>
       Agregar al calendario
     </button>
-    <a class="btn" id="btnMap" target="_blank" rel="noopener" href="https://maps.app.goo.gl/XqgQzr8dJSpqgsoA9">
+    <a class="btn" id="btnMap" href="https://www.google.com/maps/search/?api=1&query=-2.853899%2C-78.906123">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
       Cómo llegar
     </a>
@@ -393,7 +393,7 @@ updWa();
   }
   function build(){
     ctx=new (window.AudioContext||window.webkitAudioContext)();
-    master=ctx.createGain(); master.gain.value=.5;
+    master=ctx.createGain(); master.gain.value=1.4;
     var lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2600;
     var d=ctx.createDelay(); d.delayTime.value=.32;
     var fb=ctx.createGain(); fb.gain.value=.35;
@@ -405,14 +405,26 @@ updWa();
     if(!playing) return;
     while(nextT < ctx.currentTime+1.2){
       var p=tune[idx], f=F[p[0]], dur=p[1]*E8;
-      note(f,nextT,Math.max(dur*1.6,.9),.16,'sine');
-      note(f*2,nextT,.6,.04,'sine');            // brillo tipo campana
+      note(f,nextT,Math.max(dur*1.6,.9),.22,'sine');
+      note(f*2,nextT,.6,.07,'sine');            // brillo tipo campana
       var pos=tune.slice(0,idx).reduce(function(a,b){return a+b[1]},0);
-      if(bass[pos]!==undefined){ note(F[bass[pos]]/2,nextT,6*E8*.95,.10,'triangle'); }
+      if(bass[pos]!==undefined){ note(F[bass[pos]]/2,nextT,6*E8*.95,.14,'triangle'); }
       nextT+=dur; idx++;
       if(idx>=tune.length){idx=0; nextT+=E8*3;}
     }
     timer=setTimeout(schedule,250);
+  }
+  var keep;
+  function unlockIOS(){
+    try{
+      if(!keep){
+        var n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=function(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+        w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+        v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+        keep=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));keep.loop=true;keep.setAttribute('playsinline','');
+      }
+      keep.play().catch(function(){});
+    }catch(e){}
   }
   function setUI(){
     btn.classList.toggle('playing',playing);
@@ -421,9 +433,9 @@ updWa();
   btn.addEventListener('click',function(){
     if(!ctx) build();
     if(!playing){
-      ctx.resume(); playing=true; nextT=ctx.currentTime+.1; schedule();
+      unlockIOS(); ctx.resume(); playing=true; nextT=ctx.currentTime+.1; schedule();
     }else{
-      playing=false; clearTimeout(timer); ctx.suspend();
+      playing=false; clearTimeout(timer); ctx.suspend(); if(keep) keep.pause();
     }
     setUI();
   });
